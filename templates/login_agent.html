@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('connexion_agent') }}{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="logo-area"><img src="{{ url_for('static', filename='logo.png') }}" alt="ONDA"></div>
+    <h2>{{ t('connexion_agent') }}</h2>
+    <form method="POST">
+      <div class="form-group">
+        <label><i class="fas fa-id-badge" style="margin-right:.4rem;"></i>{{ t('code_agent') }}</label>
+        <input class="form-control" type="text" name="code_agent" placeholder="{{ t('placeholder_code_agent') }}" required autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-lock" style="margin-right:.4rem;"></i>{{ t('mot_de_passe') }}</label>
+        <input class="form-control" type="password" name="mot_de_passe" placeholder="{{ t('placeholder_password') }}" required>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.8rem;margin-top:.5rem;" type="submit">
+        <i class="fas fa-sign-in-alt"></i> {{ t('se_connecter') }}
+      </button>
+    </form>
+    <div class="auth-links">
+      <a href="{{ url_for('forgot_password') }}">{{ t('mdp_oublie') }}</a>
+      <a href="{{ url_for('index') }}"><i class="fas fa-arrow-left" style="margin-right:.3rem;"></i>{{ t('back_to_home') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

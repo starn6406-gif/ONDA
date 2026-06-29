@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('inscription_agent') }}{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card" style="max-width:480px;">
+    <div class="logo-area"><img src="{{ url_for('static', filename='logo.png') }}" alt="ONDA"></div>
+    <h2>{{ t('inscription_agent') }}</h2>
+
+    <div style="background:var(--blue-light);border-radius:9px;padding:1rem;margin-bottom:1.2rem;font-size:.82rem;color:var(--blue-dark);border-left:4px solid var(--blue-mid);">
+      <strong><i class="fas fa-info-circle"></i> {{ t('agent_code_info_title') }} :</strong> {{ t('agent_code_info_text') }}<br>
+      <span style="color:var(--gray-600);">{{ t('agent_code_examples') }}</span>
+    </div>
+
+    <form method="POST">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+        <div class="form-group">
+          <label>{{ t('nom') }}</label>
+          <input class="form-control" type="text" name="nom" required>
+        </div>
+        <div class="form-group">
+          <label>{{ t('prenom') }}</label>
+          <input class="form-control" type="text" name="prenom" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>{{ t('email') }}</label>
+        <input class="form-control" type="email" name="email" required>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-id-badge" style="margin-right:.4rem;"></i>{{ t('code_agent') }}</label>
+        <input class="form-control" type="text" name="code_agent" placeholder="{{ t('unique_id_placeholder') }}" required autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>{{ t('mot_de_passe') }}</label>
+        <input class="form-control" type="password" name="mot_de_passe" required minlength="6">
+      </div>
+      <div class="form-group">
+        <label>{{ t('confirmation_mdp') }}</label>
+        <input class="form-control" type="password" name="confirmation_mdp" required minlength="6">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.8rem;" type="submit">
+        <i class="fas fa-user-plus"></i> {{ t('sinscrire') }}
+      </button>
+    </form>
+    <div class="auth-links">
+      <a href="{{ url_for('login_agent') }}"><i class="fas fa-sign-in-alt" style="margin-right:.3rem;"></i>{{ t('already_account') }}</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

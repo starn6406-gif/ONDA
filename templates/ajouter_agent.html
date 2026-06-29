@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Agents{% endblock %}
+{% block body %}
+<div class="layout">
+  {% include 'sidebar.html' %}
+  <main class="main">
+    <div class="page-header">
+      <h2><i class="fas fa-user-shield" style="color:var(--accent);margin-right:.5rem;"></i>Gestion des Agents</h2>
+      <p>Ajoutez et gérez les comptes agents et administrateurs.</p>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages() %}
+      {% for msg in messages %}
+        {% if msg.startswith('success:') %}
+          <div class="alert alert-success"><i class="fas fa-check-circle"></i> {{ msg[8:] }}</div>
+        {% elif msg.startswith('error:') %}
+          <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> {{ msg[6:] }}</div>
+        {% endif %}
+      {% endfor %}
+    {% endwith %}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;">
+
+      <!-- FORMULAIRE AJOUT -->
+      <div class="card">
+        <h3 style="font-size:1rem;font-weight:600;margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem;">
+          <i class="fas fa-user-plus" style="color:var(--blue-mid);"></i> Créer un compte
+        </h3>
+        <form method="POST" action="{{ url_for('ajouter_agent') }}">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prénom <span style="color:var(--danger);">*</span></label>
+              <input type="text" name="prenom" class="form-control" placeholder="Prénom" required>
+            </div>
+            <div class="form-group">
+              <label>Nom <span style="color:var(--danger);">*</span></label>
+              <input type="text" name="nom" class="form-control" placeholder="Nom" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email <span style="color:var(--danger);">*</span></label>
+            <input type="email" name="email" class="form-control" placeholder="agent@onda.ma" required>
+          </div>
+          <div class="form-group">
+            <label>Code Agent <span style="color:var(--danger);">*</span></label>
+            <input type="text" name="code_agent" class="form-control" placeholder="Ex: AG002, MENARA2026…" required>
+            <small style="color:var(--gray-600);font-size:.75rem;">Identifiant de connexion unique.</small>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Mot de passe <span style="color:var(--danger);">*</span></label>
+              <input type="password" name="mot_de_passe" class="form-control" placeholder="••••••••" required>
+            </div>
+            <div class="form-group">
+              <label>Confirmation <span style="color:var(--danger);">*</span></label>
+              <input type="password" name="confirmation_mdp" class="form-control" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <!-- RÔLE ADMINISTRATEUR -->
+          <div class="role-toggle-box">
+            <div class="role-info">
+              <i class="fas fa-crown" style="color:var(--accent);font-size:1.1rem;"></i>
+              <div>
+                <div style="font-weight:600;font-size:.9rem;">Rôle Administrateur</div>
+                <div style="font-size:.78rem;color:var(--gray-600);">L'admin peut ajouter/gérer d'autres agents.</div>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" name="is_admin" value="1" id="adminToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem;">
+            <i class="fas fa-plus-circle"></i> Créer le compte
+          </button>
+        </form>
+      </div>
+
+      <!-- LISTE DES AGENTS -->
+      <div class="card">
+        <h3 style="font-size:1rem;font-weight:600;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem;">
+          <i class="fas fa-users" style="color:var(--blue-mid);"></i> Agents enregistrés
+          <span style="margin-left:auto;background:var(--blue-light);color:var(--blue-mid);border-radius:20px;padding:.2rem .7rem;font-size:.78rem;">{{ agents|length }}</span>
+        </h3>
+        <div style="max-height:420px;overflow-y:auto;">
+          {% if agents %}
+            {% for ag in agents %}
+            <div class="agent-row">
+              <div class="ag-avatar {% if ag.is_admin %}admin{% endif %}">
+                {{ ag.prenom[0]|upper }}{{ ag.nom[0]|upper }}
+              </div>
+              <div class="ag-info">
+                <div class="ag-name">
+                  {{ ag.prenom }} {{ ag.nom }}
+                  {% if ag.is_admin %}
+                    <span class="badge-admin"><i class="fas fa-crown"></i> Admin</span>
+                  {% endif %}
+                </div>
+                <div class="ag-meta">
+                  <code>{{ ag.code_agent }}</code>
+                  <span>·</span>
+                  <span>{{ ag.email }}</span>
+                </div>
+                <div class="ag-date">Créé le {{ ag.date_creation[:10] if ag.date_creation else '—' }}</div>
+              </div>
+              {% if ag.id != session.get('agent_id') %}
+              <button onclick="openDeleteAgentModal({{ ag.id }}, '{{ ag.prenom }} {{ ag.nom }}')"
+                style="margin-left:auto;background:#e53e3e;color:#fff;border:none;border-radius:8px;padding:.35rem .7rem;cursor:pointer;font-size:.8rem;flex-shrink:0;"
+                title="Supprimer cet agent">
+                <i class="fas fa-trash"></i>
+              </button>
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% else %}
+            <div style="text-align:center;padding:2rem;color:var(--gray-600);">
+              <i class="fas fa-user-slash" style="font-size:2rem;margin-bottom:.5rem;display:block;"></i>
+              Aucun agent enregistré.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<style>
+.alert { padding:.85rem 1.2rem; border-radius:var(--radius); margin-bottom:1.2rem; display:flex; align-items:center; gap:.6rem; font-size:.88rem; }
+.alert-success { background:#d4edda; color:#155724; }
+.alert-danger  { background:#f8d7da; color:#721c24; }
+.page-header { margin-bottom:1.8rem; }
+.page-header h2 { font-size:1.35rem; font-weight:700; }
+.page-header p  { color:var(--gray-600); font-size:.88rem; margin-top:.3rem; }
+.form-group { margin-bottom:1rem; }
+.form-group label { display:block; font-size:.82rem; font-weight:500; margin-bottom:.35rem; color:var(--text); }
+.form-control { width:100%; padding:.6rem .9rem; border:1.5px solid var(--gray-200); border-radius:8px; font-size:.88rem; font-family:inherit; transition:.2s; outline:none; }
+.form-control:focus { border-color:var(--blue-mid); box-shadow:0 0 0 3px rgba(0,81,148,.1); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.btn-primary { background:var(--blue-mid); color:#fff; border:none; padding:.7rem 1.4rem; border-radius:8px; font-size:.9rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:.5rem; transition:.2s; }
+.btn-primary:hover { background:var(--blue-dark); }
+
+/* Role toggle */
+.role-toggle-box { display:flex; align-items:center; justify-content:space-between; background:var(--gray-100); border-radius:10px; padding:.9rem 1rem; border:1.5px solid var(--gray-200); }
+.role-info { display:flex; align-items:center; gap:.8rem; }
+.toggle-switch { position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
+.toggle-switch input { opacity:0; width:0; height:0; }
+.slider { position:absolute; cursor:pointer; inset:0; background:#ccc; border-radius:26px; transition:.3s; }
+.slider::before { content:''; position:absolute; width:20px; height:20px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.3s; }
+.toggle-switch input:checked + .slider { background:var(--accent); }
+.toggle-switch input:checked + .slider::before { transform:translateX(20px); }
+
+/* Agent list */
+.agent-row { display:flex; align-items:flex-start; gap:.9rem; padding:.85rem 0; border-bottom:1px solid var(--gray-200); }
+.agent-row:last-child { border-bottom:none; }
+.ag-avatar { width:40px; height:40px; border-radius:50%; background:var(--blue-light); color:var(--blue-mid); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.82rem; flex-shrink:0; }
+.ag-avatar.admin { background:rgba(232,160,32,.15); color:var(--accent); }
+.ag-name { font-size:.88rem; font-weight:600; display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.ag-meta { font-size:.77rem; color:var(--gray-600); margin-top:.15rem; display:flex; align-items:center; gap:.4rem; flex-wrap:wrap; }
+.ag-meta code { background:var(--blue-light); color:var(--blue-mid); padding:.1rem .4rem; border-radius:4px; font-size:.75rem; }
+.ag-date { font-size:.73rem; color:#aab; margin-top:.1rem; }
+.badge-admin { background:rgba(232,160,32,.15); color:#b07000; font-size:.72rem; padding:.15rem .55rem; border-radius:20px; font-weight:600; display:inline-flex; align-items:center; gap:.25rem; }
+</style>
+
+<!-- MODAL SUPPRESSION AGENT -->
+<div id="deleteAgentModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:14px;padding:2rem;max-width:380px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center;">
+    <div style="font-size:2.5rem;color:#e53e3e;margin-bottom:.8rem;"><i class="fas fa-user-slash"></i></div>
+    <h3 style="font-size:1rem;font-weight:700;margin-bottom:.5rem;">Supprimer l'agent ?</h3>
+    <p id="deleteAgentText" style="color:#666;font-size:.88rem;margin-bottom:1.5rem;"></p>
+    <form id="deleteAgentForm" method="POST" style="display:flex;gap:.75rem;">
+      <button type="button" onclick="closeDeleteAgentModal()"
+        style="flex:1;padding:.6rem;border:1.5px solid #ddd;border-radius:8px;background:#fff;cursor:pointer;font-size:.88rem;font-weight:500;">
+        Annuler
+      </button>
+      <button type="submit"
+        style="flex:1;padding:.6rem;border:none;border-radius:8px;background:#e53e3e;color:#fff;cursor:pointer;font-size:.88rem;font-weight:600;">
+        <i class="fas fa-trash"></i> Supprimer
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+function openDeleteAgentModal(id, nom) {
+  document.getElementById('deleteAgentForm').action = `/agent/${id}/supprimer`;
+  document.getElementById('deleteAgentText').textContent = `Vous allez supprimer définitivement le compte de ${nom}. Cette action est irréversible.`;
+  document.getElementById('deleteAgentModal').style.display = 'flex';
+}
+function closeDeleteAgentModal() {
+  document.getElementById('deleteAgentModal').style.display = 'none';
+}
+document.getElementById('deleteAgentModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteAgentModal();
+});
+</script>
+
+{% endblock %}

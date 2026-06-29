@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('espace_voyageur') }}{% endblock %}
+{% block body %}
+<div style="background:var(--blue-dark);padding:1rem 2rem;display:flex;align-items:center;gap:.8rem;">
+  <a href="{{ url_for('index') }}" style="color:rgba(255,255,255,.7);font-size:.85rem;"><i class="fas fa-arrow-left"></i> {{ t('accueil') }}</a>
+</div>
+<div style="min-height:calc(100vh - 110px);display:flex;align-items:flex-start;justify-content:center;padding:2rem;background:var(--gray-100);">
+  <div style="background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:2rem;width:100%;max-width:680px;">
+    <div style="text-align:center;margin-bottom:1.8rem;">
+      <img src="{{ url_for('static', filename='logo.png') }}" style="height:52px;" alt="ONDA">
+      <h2 style="margin-top:1rem;font-size:1.15rem;color:var(--blue-dark);">{{ t('espace_voyageur') }}</h2>
+      <p style="color:var(--gray-600);font-size:.85rem;">{{ t('drop_complaint_below') }}</p>
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label>{{ t('civilite') }}</label>
+        <div style="display:flex;gap:1.5rem;">
+          <label style="display:flex;align-items:center;gap:.4rem;font-weight:400;cursor:pointer;"><input type="radio" name="civilite" value="Mlle" required> {{ t('miss') }}</label>
+          <label style="display:flex;align-items:center;gap:.4rem;font-weight:400;cursor:pointer;"><input type="radio" name="civilite" value="Mme"> {{ t('mrs') }}</label>
+          <label style="display:flex;align-items:center;gap:.4rem;font-weight:400;cursor:pointer;"><input type="radio" name="civilite" value="M"> {{ t('mr') }}</label>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.8rem;">
+        <div class="form-group" style="grid-column:1/-1">
+          <label>{{ t('full_name') }}</label>
+          <input class="form-control" type="text" name="nom_prenom" required>
+        </div>
+        <div class="form-group">
+          <label>{{ t('email') }}</label>
+          <input class="form-control" type="email" name="email" required>
+        </div>
+        <div class="form-group">
+          <label>{{ t('telephone') }}</label>
+          <input class="form-control" type="tel" name="telephone">
+        </div>
+        <div class="form-group">
+          <label>{{ t('incident_date') }}</label>
+          <input class="form-control" type="date" name="date" required>
+        </div>
+        <div class="form-group">
+          <label>{{ t('time') }}</label>
+          <input class="form-control" type="time" name="heure">
+        </div>
+        <div class="form-group">
+          <label>{{ t('you_are') }}</label>
+          <select class="form-control" name="profil" required>
+            <option value="" disabled selected>{{ t('select_option') }}</option>
+            <option value="Voyageur">{{ t('traveler') }}</option>
+            <option value="Accompagnateur">{{ t('companion') }}</option>
+            <option value="Attendant">{{ t('attendant') }}</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{ t('aeroport') }}</label>
+          <select class="form-control" name="aeroport" required>
+            <option value="">{{ t('select_airport') }}</option>
+            <option value="Mohammed V – Casablanca">Mohammed V – Casablanca</option>
+            <option value="Marrakech-Ménara">Marrakech-Ménara</option>
+            <option value="Agadir-Al Massira">Agadir-Al Massira</option>
+            <option value="Fès-Saïss">Fès-Saïss</option>
+            <option value="Tanger-Ibn Battouta">Tanger-Ibn Battouta</option>
+            <option value="Rabat-Salé">Rabat-Salé</option>
+            <option value="Oujda-Angads">Oujda-Angads</option>
+            <option value="Essaouira-Mogador">Essaouira-Mogador</option>
+            <option value="Nador-Al Aroui">Nador-Al Aroui</option>
+            <option value="Dakhla">Dakhla</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{ t('terminal') }}</label>
+          <select class="form-control" name="terminal">
+            <option value="">{{ t('select_terminal') }}</option>
+            <option value="T1">Terminal 1</option>
+            <option value="T2">Terminal 2</option>
+            <option value="T3">Terminal 3</option>
+            <option value="Unique">Terminal Unique</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>{{ t('zone') }}</label>
+          <select class="form-control" name="zone">
+            <option value="">{{ t('select_zone') }}</option>
+            <option value="Enregistrement">{{ t('zone_checkin') }}</option>
+            <option value="Embarquement">{{ t('zone_boarding') }}</option>
+            <option value="Arrivée">{{ t('zone_arrival') }}</option>
+            <option value="Bagages">{{ t('zone_baggage') }}</option>
+            <option value="Parking">{{ t('zone_parking') }}</option>
+            <option value="Commerces">{{ t('zone_commerce') }}</option>
+            <option value="Autre">{{ t('zone_other') }}</option>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>{{ t('type') }}</label>
+          <select class="form-control" name="type_reclamation" required aria-label="{{ t('type') }}">
+            <option value="">{{ t('select_type') }}</option>
+            <optgroup label="{{ t('category_flight') }}">
+              <option value="Retard de vol">{{ t('claim_flight_delay') }}</option>
+              <option value="Annulation de vol">{{ t('claim_flight_cancel') }}</option>
+              <option value="Modification de l’horaire du vol">{{ t('claim_flight_schedule') }}</option>
+              <option value="Changement de porte d’embarquement">{{ t('claim_gate_change') }}</option>
+              <option value="Perte de réservation">{{ t('claim_booking_loss') }}</option>
+              <option value="Refus d’embarquement">{{ t('claim_denied_boarding') }}</option>
+              <option value="Surbooking">{{ t('claim_overbooking') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_baggage') }}">
+              <option value="Perte de bagage">{{ t('claim_lost_bag') }}</option>
+              <option value="Retard de livraison des bagages">{{ t('claim_bag_delay') }}</option>
+              <option value="Bagage endommagé">{{ t('claim_bag_damage') }}</option>
+              <option value="Vol du contenu du bagage">{{ t('claim_bag_theft') }}</option>
+              <option value="Erreur de livraison des bagages">{{ t('claim_bag_delivery_error') }}</option>
+              <option value="Bagage non retrouvé">{{ t('claim_bag_not_found') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_staff') }}">
+              <option value="Mauvais comportement du personnel">{{ t('claim_staff_behavior') }}</option>
+              <option value="Manque de professionnalisme">{{ t('claim_staff_professionalism') }}</option>
+              <option value="Absence d’assistance">{{ t('claim_staff_assistance') }}</option>
+              <option value="Temps d’attente excessif">{{ t('claim_wait_time') }}</option>
+              <option value="Informations incorrectes">{{ t('claim_wrong_info') }}</option>
+              <option value="Qualité de service insatisfaisante">{{ t('claim_service_quality') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_security') }}">
+              <option value="Longue attente au contrôle de sécurité">{{ t('claim_security_wait') }}</option>
+              <option value="Perte d’objet lors du contrôle">{{ t('claim_security_loss') }}</option>
+              <option value="Traitement inapproprié pendant le contrôle">{{ t('claim_security_treatment') }}</option>
+              <option value="Problème de vérification des documents">{{ t('claim_doc_check') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_facilities') }}">
+              <option value="Manque de propreté">{{ t('claim_cleanliness') }}</option>
+              <option value="Toilettes non propres">{{ t('claim_toilets') }}</option>
+              <option value="Panne d’ascenseur">{{ t('claim_elevator') }}</option>
+              <option value="Panne d’escalator">{{ t('claim_escalator') }}</option>
+              <option value="Manque de places assises">{{ t('claim_seats') }}</option>
+              <option value="Climatisation défaillante">{{ t('claim_ac') }}</option>
+              <option value="Éclairage insuffisant">{{ t('claim_lighting') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_digital') }}">
+              <option value="Problème de connexion au compte">{{ t('claim_login_issue') }}</option>
+              <option value="Dysfonctionnement du site web">{{ t('claim_website_issue') }}</option>
+              <option value="Erreur de réservation en ligne">{{ t('claim_online_booking_error') }}</option>
+              <option value="Problème de paiement électronique">{{ t('claim_payment_issue') }}</option>
+              <option value="Non-réception des notifications">{{ t('claim_no_notifications') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_passenger') }}">
+              <option value="Problème de connexion Wi-Fi">{{ t('claim_wifi') }}</option>
+              <option value="Problème de borne de recharge">{{ t('claim_charging_station') }}</option>
+              <option value="Problème de stationnement">{{ t('claim_parking_issue') }}</option>
+              <option value="Difficulté d’accès au transport">{{ t('claim_transport_access') }}</option>
+              <option value="Prix excessifs des services">{{ t('claim_high_prices') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_assistance') }}">
+              <option value="Absence de fauteuil roulant">{{ t('claim_wheelchair_absence') }}</option>
+              <option value="Retard de l’assistance spéciale">{{ t('claim_special_assistance_delay') }}</option>
+              <option value="Difficulté d’accès pour les personnes à mobilité réduite">{{ t('claim_mobility_access') }}</option>
+              <option value="Service d’assistance insatisfaisant">{{ t('claim_assistance_quality') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_shops') }}">
+              <option value="Mauvaise qualité des produits">{{ t('claim_food_quality') }}</option>
+              <option value="Prix élevés">{{ t('claim_food_price') }}</option>
+              <option value="Retard de service">{{ t('claim_food_delay') }}</option>
+              <option value="Mauvais accueil">{{ t('claim_food_welcome') }}</option>
+            </optgroup>
+            <optgroup label="{{ t('category_other') }}">
+              <option value="Demande de remboursement">{{ t('claim_refund') }}</option>
+              <option value="Demande d’indemnisation">{{ t('claim_compensation') }}</option>
+              <option value="Perte de document">{{ t('claim_document_loss') }}</option>
+              <option value="Objet perdu">{{ t('claim_lost_item') }}</option>
+              <option value="Suggestion d’amélioration">{{ t('claim_suggestion') }}</option>
+              <option value="Autre réclamation">{{ t('claim_other') }}</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group" style="grid-column:1/-1">
+          <label>{{ t('remarks') }}</label>
+          <textarea class="form-control" name="remarques" rows="5" placeholder="{{ t('submit_desc') }}"></textarea>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:.9rem;font-size:.95rem;margin-top:.5rem;" type="submit">
+        <i class="fas fa-paper-plane"></i> {{ t('submit_complaint') }}
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

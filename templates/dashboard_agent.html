@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('dashboard') }}{% endblock %}
+{% block body %}
+<div class="layout">
+  {% include 'sidebar.html' %}
+  <main class="main">
+    <div class="page-header">
+      <h2>{{ t('bonjour') }}, {{ agent_nom }} 👋</h2>
+      <p>{{ t('overview_claims') }}</p>
+    </div>
+
+    <!-- STATS CARDS -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-inbox"></i></div>
+        <div class="stat-info">
+          <div class="value">{{ stats.total }}</div>
+          <div class="label">{{ t('total') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon yellow"><i class="fas fa-clock"></i></div>
+        <div class="stat-info">
+          <div class="value">{{ stats.en_attente }}</div>
+          <div class="label">{{ t('en_attente') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange"><i class="fas fa-spinner"></i></div>
+        <div class="stat-info">
+          <div class="value">{{ stats.en_cours }}</div>
+          <div class="label">{{ t('en_cours') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+        <div class="stat-info">
+          <div class="value">{{ stats.resolue }}</div>
+          <div class="label">{{ t('resolue') }}</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-times-circle"></i></div>
+        <div class="stat-info">
+          <div class="value">{{ stats.rejetee }}</div>
+          <div class="label">{{ t('rejetee') }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT TABLE -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
+        <h3 style="font-size:1rem;font-weight:600;">{{ t('recent_claims') }}</h3>
+        <a href="{{ url_for('liste_reclamations') }}" class="btn btn-outline btn-sm">{{ t('view_all') }} <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>{{ t('numero') }}</th>
+            <th>{{ t('nom_label') }}</th>
+            <th>{{ t('aeroport') }}</th>
+            <th>{{ t('type') }}</th>
+            <th>{{ t('date') }}</th>
+            <th>{{ t('statut') }}</th>
+          </tr></thead>
+          <tbody>
+          {% for rec in reclamations[:10] %}
+          <tr>
+            <td><code style="font-size:.78rem;color:var(--blue-mid);">{{ rec.numero_reclamation }}</code></td>
+            <td>{{ rec.nom_prenom }}</td>
+            <td>{{ rec.aeroport }}</td>
+            <td>{{ rec.type_reclamation }}</td>
+            <td>{{ rec.date_creation | format_date if rec.date_creation else '—' }}</td>
+            <td>
+              {% if rec.statut == 'En attente' %}<span class="badge badge-attente">{{ t('en_attente') }}</span>
+              {% elif rec.statut == 'En cours' %}<span class="badge badge-cours">{{ t('en_cours') }}</span>
+              {% elif rec.statut == 'Résolue' %}<span class="badge badge-resolue">{{ t('resolue') }}</span>
+              {% else %}<span class="badge badge-rejetee">{{ t('rejetee') }}</span>{% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;color:var(--gray-600);padding:2rem;">{{ t('no_claims_found') }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

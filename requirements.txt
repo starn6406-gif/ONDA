@@ -1,0 +1,7 @@
+flask>=3.0
+flask-mail>=0.10
+werkzeug>=3.0
+supabase>=2.0
+python-dotenv>=1.0
+
+itsdangerous

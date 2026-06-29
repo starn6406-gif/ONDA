@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('reclamations') }}{% endblock %}
+{% block body %}
+<div class="layout">
+  {% include 'sidebar.html' %}
+  <main class="main">
+    <div class="page-header">
+      <h2>{{ t('reclamations') }}</h2>
+      <p>{{ t('manage_claims') }}</p>
+    </div>
+
+    <!-- SEARCH & FILTER -->
+    <form method="GET" class="search-bar">
+      <input class="form-control" type="text" name="q" value="{{ search }}" placeholder="{{ t('recherche') }}" aria-label="{{ t('recherche') }}">
+      <select class="form-control" name="statut" style="max-width:200px;" aria-label="{{ t('filtrer_statut') }}">
+        <option value="">{{ t('tous') }}</option>
+        <option value="En attente" {% if filtre=='En attente' %}selected{% endif %}>{{ t('en_attente') }}</option>
+        <option value="En cours"   {% if filtre=='En cours' %}selected{% endif %}>{{ t('en_cours') }}</option>
+        <option value="Résolue"    {% if filtre=='Résolue' %}selected{% endif %}>{{ t('resolue') }}</option>
+        <option value="Rejetée"    {% if filtre=='Rejetée' %}selected{% endif %}>{{ t('rejetee') }}</option>
+      </select>
+      <button class="btn btn-primary" type="submit" title="{{ t('recherche') }}" aria-label="{{ t('recherche') }}"><i class="fas fa-search"></i></button>
+      {% if search or filtre %}
+      <a href="{{ url_for('liste_reclamations') }}" class="btn btn-outline" title="{{ t('reset') }}" aria-label="{{ t('reset') }}"><i class="fas fa-times"></i> {{ t('reset') }}</a>
+      {% endif %}
+    </form>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>{{ t('numero') }}</th>
+            <th>{{ t('nom_label') }}</th>
+            <th>{{ t('email_label') }}</th>
+            <th>{{ t('telephone') }}</th>
+            <th>{{ t('aeroport') }}</th>
+            <th>{{ t('terminal') }}</th>
+            <th>{{ t('zone') }}</th>
+            <th>{{ t('type') }}</th>
+            <th>{{ t('date') }}</th>
+            <th>{{ t('statut') }}</th>
+            <th>{{ t('actions') }}</th>
+          </tr></thead>
+          <tbody>
+          {% for rec in reclamations %}
+          <tr>
+            <td><code style="font-size:.75rem;color:var(--blue-mid);">{{ rec.numero_reclamation }}</code></td>
+            <td>{{ rec.nom_prenom }}</td>
+            <td style="font-size:.8rem;">{{ rec.email }}</td>
+            <td>{{ rec.telephone }}</td>
+            <td>{{ rec.aeroport }}</td>
+            <td>{{ rec.terminal }}</td>
+            <td>{{ rec.zone }}</td>
+            <td style="font-size:.8rem;">{{ rec.type_reclamation }}</td>
+            <td style="font-size:.8rem;">{{ rec.date_creation | format_date if rec.date_creation else '—' }}</td>
+            <td>
+              {% if rec.statut == 'En attente' %}<span class="badge badge-attente">{{ t('en_attente') }}</span>
+              {% elif rec.statut == 'En cours' %}<span class="badge badge-cours">{{ t('en_cours') }}</span>
+              {% elif rec.statut == 'Résolue' %}<span class="badge badge-resolue">{{ t('resolue') }}</span>
+              {% else %}<span class="badge badge-rejetee">{{ t('rejetee') }}</span>{% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('detail_reclamation', rec_id=rec.id) }}" class="btn btn-outline btn-sm" title="{{ t('voir') }}" aria-label="{{ t('voir') }}">
+                <i class="fas fa-eye"></i>
+              </a>
+              <button class="btn btn-primary btn-sm" onclick="openStatutModal({{ rec.id }}, '{{ rec.statut }}')" title="{{ t('changer_statut') }}" aria-label="{{ t('changer_statut') }}">
+                <i class="fas fa-edit"></i>
+              </button>
+              {% if session.get('agent_admin') %}
+              <button class="btn btn-sm" style="background:#e53e3e;color:#fff;border:none;" onclick="openDeleteModal({{ rec.id }}, '{{ rec.numero_reclamation }}')" title="Supprimer" aria-label="Supprimer">
+                <i class="fas fa-trash"></i>
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="11" style="text-align:center;color:var(--gray-600);padding:2.5rem;">{{ t('no_claims_found') }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL SUPPRESSION -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box" style="max-width:380px;">
+    <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+    <div style="text-align:center;margin-bottom:1rem;">
+      <i class="fas fa-exclamation-triangle" style="font-size:2.5rem;color:#e53e3e;"></i>
+    </div>
+    <h3 style="margin-bottom:.6rem;font-size:1rem;text-align:center;">Confirmer la suppression</h3>
+    <p id="deleteModalText" style="text-align:center;color:var(--gray-600);font-size:.9rem;margin-bottom:1.5rem;"></p>
+    <form id="deleteForm" method="POST">
+      <div style="display:flex;gap:.75rem;">
+        <button type="button" onclick="closeDeleteModal()" class="btn btn-outline" style="flex:1;justify-content:center;">
+          <i class="fas fa-times"></i> Annuler
+        </button>
+        <button type="submit" class="btn btn-sm" style="flex:1;justify-content:center;background:#e53e3e;color:#fff;border:none;padding:.6rem 1rem;border-radius:8px;font-weight:600;cursor:pointer;">
+          <i class="fas fa-trash"></i> Supprimer
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL STATUT -->
+<div class="modal-overlay" id="statutModal">
+  <div class="modal-box" style="max-width:360px;">
+    <button class="modal-close" onclick="closeStatutModal()">&times;</button>
+    <h3 style="margin-bottom:1.2rem;font-size:1rem;">{{ t('changer_statut') }}</h3>
+    <form id="statutForm" method="POST">
+      <div class="form-group">
+        <label>{{ t('statut') }}</label>
+        <select class="form-control" name="statut" id="statutSelect">
+          <option value="En attente">{{ t('en_attente') }}</option>
+          <option value="En cours">{{ t('en_cours') }}</option>
+          <option value="Résolue">{{ t('resolue') }}</option>
+          <option value="Rejetée">{{ t('rejetee') }}</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">
+        <i class="fas fa-save"></i> {{ t('mettre_a_jour') }}
+      </button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+function openDeleteModal(id, numero) {
+  document.getElementById('deleteForm').action = `/agent/reclamation/${id}/supprimer`;
+  document.getElementById('deleteModalText').textContent = `Vous allez supprimer définitivement la réclamation ${numero}. Cette action est irréversible.`;
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeDeleteModal() {
+  document.getElementById('deleteModal').classList.remove('open');
+}
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeDeleteModal();
+});
+function openStatutModal(id, currentStatut) {
+  document.getElementById('statutForm').action = `/agent/reclamation/${id}/statut`;
+  document.getElementById('statutSelect').value = currentStatut;
+  document.getElementById('statutModal').classList.add('open');
+}
+function closeStatutModal() {
+  document.getElementById('statutModal').classList.remove('open');
+}
+document.getElementById('statutModal').addEventListener('click', function(e) {
+  if (e.target === this) closeStatutModal();
+});
+</script>
+{% endblock %}

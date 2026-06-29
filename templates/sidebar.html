@@ -1,0 +1,33 @@
+<aside class="sidebar">
+  <div class="agent-info">
+    <div class="avatar">{{ agent_nom[0]|upper if agent_nom else 'A' }}</div>
+    <div class="name">{{ agent_nom }}</div>
+    <div style="font-size:.73rem;color:rgba(255,255,255,.5);margin-top:.15rem;">
+      {{ session.get('agent_code') }}
+      {% if session.get('agent_admin') %}
+        <span style="background:rgba(232,160,32,.25);color:#f0c060;border-radius:10px;padding:.1rem .45rem;font-size:.7rem;margin-left:.3rem;">
+          <i class="fas fa-crown"></i> Admin
+        </span>
+      {% endif %}
+    </div>
+  </div>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint=='dashboard' %}active{% endif %}">
+      <i class="fas fa-tachometer-alt"></i> {{ t('dashboard') }}
+    </a>
+    <a href="{{ url_for('liste_reclamations') }}" class="{% if request.endpoint in ['liste_reclamations','detail_reclamation'] %}active{% endif %}" id="nav-reclamations">
+      <i class="fas fa-inbox"></i> {{ t('reclamations') }}
+      <span id="notif-badge" style="display:none;background:#e8a020;color:#fff;border-radius:50%;font-size:.65rem;font-weight:700;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;margin-left:auto;"></span>
+    </a>
+    {% if session.get('agent_admin') %}
+    <a href="{{ url_for('ajouter_agent') }}" class="{% if request.endpoint=='ajouter_agent' %}active{% endif %}">
+      <i class="fas fa-users-cog"></i> Gestion Agents
+    </a>
+    {% endif %}
+  </nav>
+  <div class="logout">
+    <a href="{{ url_for('logout_agent') }}">
+      <i class="fas fa-sign-out-alt"></i> {{ t('deconnexion') }}
+    </a>
+  </div>
+</aside>

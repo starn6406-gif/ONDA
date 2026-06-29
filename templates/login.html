@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="{{ session.get('lang','fr') }}" {% if session.get('lang')=='ar' %}dir="rtl"{% endif %}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ONDA - {{ t('connexion_agent') }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #f4f6f9; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 1rem; }
+        .login-container { background: #ffffff; padding: 2.5rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05); width: 100%; max-width: 450px; text-align: center; }
+        .logo-placeholder { width: 120px; height: 120px; background-color: #004488; color: white; font-size: 14px; font-weight: bold; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 0 auto 2rem auto; border-radius: 4px; }
+        .logo { max-width: 180px; height: 124px; }
+        .form-group { text-align: left; margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-size: 14px; color: #333333; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-group input { width: 100%; padding: 0.75rem 1rem; border: 1px solid #cccccc; border-radius: 6px; font-size: 15px; outline: none; transition: border-color 0.2s; background: #fdfdfd; }
+        .btn-submit { width: 100%; padding: 0.85rem; background: #1e3d75; color: white; border: none; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 1rem; }
+        .links-container { display: flex; justify-content: space-between; margin-top: 1.5rem; font-size: 13px; }
+        .links-container a { color: #1e3d75; text-decoration: none; font-weight: 600; }
+        .back-home { display: inline-block; margin-top: 2rem; color: #666666; text-decoration: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-placeholder">
+            <img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+        </div>
+        <form action="{{ url_for('login_agent') }}" method="POST">
+            <div class="form-group">
+                <label for="username">{{ t('user_name') }}</label>
+                <input type="text" id="username" name="username" placeholder="{{ t('placeholder_username') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="password">{{ t('password') }}</label>
+                <input type="password" id="password" name="password" placeholder="{{ t('placeholder_password') }}" required>
+            </div>
+            <button type="submit" class="btn-submit">{{ t('submit_login') }}</button>
+        </form>
+        <div class="links-container">
+            <a href="#">{{ t('register') }}</a>
+            <a href="{{ url_for('forgot_password') }}">{{ t('forgot_password_label') }}</a>
+        </div>
+        <a href="{{ url_for('index') }}" class="back-home">← {{ t('back_to_home') }}</a>
+    </div>
+</body>
+</html>

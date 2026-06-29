@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('accueil') }}{% endblock %}
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card" style="max-width:460px;">
+    <div class="logo-area">
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="ONDA">
+    </div>
+    <h2 style="margin-bottom:.4rem;">{{ t('welcome') }}</h2>
+    <p style="text-align:center;color:var(--gray-600);font-size:.88rem;margin-bottom:2rem;">{{ t('portal_desc') }}</p>
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <a href="{{ url_for('voyageur') }}" class="btn btn-outline" style="justify-content:center;padding:.9rem;font-size:.95rem;">
+        <i class="fas fa-plane-arrival"></i> {{ t('espace_voyageur') }}
+      </a>
+      <a href="{{ url_for('login_agent') }}" class="btn btn-primary" style="justify-content:center;padding:.9rem;font-size:.95rem;">
+        <i class="fas fa-user-tie"></i> {{ t('espace_agent') }}
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
